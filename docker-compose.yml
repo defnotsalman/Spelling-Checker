@@ -1,0 +1,39 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  docker-compose.yml — Spelling Corrector GUI
+#
+#  Usage:
+#    Windows (WSL2):  docker-compose up
+#    Linux:           xhost +local:docker && docker-compose up
+#    macOS (XQuartz): Open XQuartz, then docker-compose up
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  spelling-corrector:
+    build: .
+    image: spelling-corrector:latest
+    container_name: nlp-spelling-corrector
+
+    # X11 display forwarding
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - PYTHONUNBUFFERED=1
+
+    # Mount X11 socket (Linux/macOS with XQuartz)
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Persist downloaded corpus between runs
+      - corpus_cache:/app
+
+    # Required for X11 forwarding
+    network_mode: host
+
+    # Keep container alive if app crashes (useful for debugging)
+    restart: "no"
+
+    stdin_open: true
+    tty: true
+
+volumes:
+  corpus_cache:
